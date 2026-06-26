@@ -1,0 +1,42 @@
+name: feedback
+
+services:
+  # ----------------------------------------------------------------------
+  # Feedback Collector — Next.js standalone, SQLite, routed by Traefik
+  # ----------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: feedback
+    restart: unless-stopped
+    # Secrets injected from secrets.env. Compose interpolates env_file values,
+    # so literal `$` in the bcrypt ADMIN_PASSWORD_HASH is escaped as `$$` there.
+    # A non-".env" name keeps compose from auto-loading it for compose-file
+    # interpolation (which would emit spurious "variable not set" warnings).
+    env_file:
+      - secrets.env
+    environment:
+      NODE_ENV: production
+      # SQLite path (matches the named volume mount below)
+      DATABASE_PATH: /app/data/feedback.db
+    volumes:
+      - feedback-data:/app/data
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.feedback.rule=Host(`feedback.sabbacapetta.it`)"
+      - "traefik.http.routers.feedback.entrypoints=websecure"
+      - "traefik.http.routers.feedback.tls=true"
+      - "traefik.http.routers.feedback.tls.certresolver=cloudflare"
+      - "traefik.http.routers.feedback.middlewares=default-headers@file"
+      - "traefik.http.services.feedback.loadbalancer.server.port=3000"
+
+volumes:
+  feedback-data:
+    driver: local
+
+networks:
+  traefik:
+    external: true
