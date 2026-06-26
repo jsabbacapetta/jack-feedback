@@ -1,0 +1,43 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import { ulid } from 'ulid'
+import { getProjectById } from '@/lib/db/queries/projects'
+import { createResponse } from '@/lib/db/queries/responses'
+
+const submitSchema = z.object({
+  projectId: z.string().min(1),
+  rose: z.string().min(1).max(1000),
+  thorn: z.string().min(1).max(1000),
+  bud: z.string().min(1).max(1000),
+  npsScore: z.number().int().min(0).max(10),
+  csatScore: z.number().int().min(1).max(5),
+  deepDive: z.string().max(2000).optional(),
+})
+
+export async function POST(request: NextRequest) {
+  const body = await request.json().catch(() => null)
+  const parsed = submitSchema.safeParse(body)
+
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
+  }
+
+  const project = getProjectById(parsed.data.projectId)
+  if (!project) {
+    return NextResponse.json({ error: 'Progetto non trovato' }, { status: 404 })
+  }
+
+  const response = createResponse({
+    id: ulid(),
+    projectId: parsed.data.projectId,
+    rose: parsed.data.rose,
+    thorn: parsed.data.thorn,
+    bud: parsed.data.bud,
+    npsScore: parsed.data.npsScore,
+    csatScore: parsed.data.csatScore,
+    deepDive: parsed.data.deepDive ?? null,
+    submittedAt: new Date().toISOString(),
+  })
+
+  return NextResponse.json({ ok: true, id: response.id }, { status: 201 })
+}
