@@ -28,7 +28,7 @@ export default function StepDeepDive({ value, onChange, onNext, submitting }: Pr
         autoFocus
       />
       <Button onClick={onNext} disabled={submitting} className="w-full" size="lg">
-        {submitting ? 'Invio in corso...' : 'Invia feedback'}
+        Continua
       </Button>
     </div>
   )

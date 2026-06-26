@@ -104,6 +104,7 @@ ${responses
 
 | Campo | Valore |
 |-------|--------|
+| Rispondente | ${r.name || r.email ? `${r.name ?? ''}${r.name && r.email ? ' · ' : ''}${r.email ?? ''}`.trim() : 'Anonimo'} |
 | NPS | ${r.npsScore} / 10 |
 | CSAT | ${r.csatScore} / 5 |
 | Data | ${format(new Date(r.submittedAt), 'dd/MM/yyyy HH:mm')} |

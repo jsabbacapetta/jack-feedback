@@ -27,6 +27,8 @@ export interface Response {
   npsScore: number
   csatScore: number
   deepDive: string | null
+  name: string | null
+  email: string | null
   submittedAt: string
 }
 

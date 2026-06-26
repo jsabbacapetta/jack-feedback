@@ -12,6 +12,8 @@ const submitSchema = z.object({
   npsScore: z.number().int().min(0).max(10),
   csatScore: z.number().int().min(1).max(5),
   deepDive: z.string().max(2000).optional(),
+  name: z.string().max(200).optional(),
+  email: z.string().email().max(320).optional().or(z.literal('')),
 })
 
 export async function POST(request: NextRequest) {
@@ -36,6 +38,8 @@ export async function POST(request: NextRequest) {
     npsScore: parsed.data.npsScore,
     csatScore: parsed.data.csatScore,
     deepDive: parsed.data.deepDive ?? null,
+    name: parsed.data.name?.trim() || null,
+    email: parsed.data.email?.trim() || null,
     submittedAt: new Date().toISOString(),
   })
 

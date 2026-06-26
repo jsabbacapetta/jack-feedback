@@ -25,6 +25,8 @@ export const responses = sqliteTable('responses', {
   npsScore: integer('nps_score').notNull(),
   csatScore: integer('csat_score').notNull(),
   deepDive: text('deep_dive'),
+  name: text('name'),
+  email: text('email'),
   submittedAt: text('submitted_at').notNull(),
 })
 

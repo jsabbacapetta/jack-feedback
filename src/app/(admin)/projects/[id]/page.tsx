@@ -135,6 +135,17 @@ export default async function ProjectDetailPage({
                 <div className="flex items-center gap-3 text-sm">
                   <Badge variant="outline">NPS {r.npsScore}</Badge>
                   <Badge variant="outline">CSAT {r.csatScore}</Badge>
+                  <span className="text-muted-foreground">
+                    {r.name || r.email ? (
+                      <>
+                        {r.name}
+                        {r.name && r.email ? ' · ' : ''}
+                        {r.email}
+                      </>
+                    ) : (
+                      <span className="italic">Anonimo</span>
+                    )}
+                  </span>
                   <span className="text-muted-foreground ml-auto">
                     {format(new Date(r.submittedAt), 'dd/MM/yyyy HH:mm')}
                   </span>
