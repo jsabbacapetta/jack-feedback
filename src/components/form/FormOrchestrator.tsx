@@ -100,9 +100,9 @@ export default function FormOrchestrator({ project }: { project: Project }) {
   return (
     <div className="min-h-screen flex flex-col">
       {step !== 'welcome' && step !== 'thanks' && (
-        <div className="h-1 bg-muted">
+        <div className="h-px bg-border">
           <div
-            className="h-full bg-primary transition-all duration-300"
+            className="h-full bg-[var(--jsc-rosso)] transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -115,9 +115,8 @@ export default function FormOrchestrator({ project }: { project: Project }) {
         {step === 'rose' && (
           <StepTextInput
             key="rose"
-            color="green"
-            emoji="🌹"
-            title="Rose"
+            label="rosa"
+            title="Cosa ha funzionato bene"
             subtitle={placeholders.rose}
             value={data.rose}
             onChange={(v) => update('rose', v)}
@@ -127,9 +126,8 @@ export default function FormOrchestrator({ project }: { project: Project }) {
         {step === 'thorn' && (
           <StepTextInput
             key="thorn"
-            color="red"
-            emoji="🌵"
-            title="Thorn"
+            label="spina"
+            title="Cosa è stato difficile"
             subtitle={placeholders.thorn}
             value={data.thorn}
             onChange={(v) => update('thorn', v)}
@@ -139,9 +137,8 @@ export default function FormOrchestrator({ project }: { project: Project }) {
         {step === 'bud' && (
           <StepTextInput
             key="bud"
-            color="blue"
-            emoji="🌱"
-            title="Bud"
+            label="germoglio"
+            title="Cosa potrebbe crescere"
             subtitle={placeholders.bud}
             value={data.bud}
             onChange={(v) => update('bud', v)}

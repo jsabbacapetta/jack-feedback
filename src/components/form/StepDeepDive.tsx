@@ -12,9 +12,9 @@ interface Props {
 
 export default function StepDeepDive({ value, onChange, onNext, submitting }: Props) {
   return (
-    <div className="w-full max-w-md space-y-5">
+    <div className="w-full max-w-md space-y-5 text-left">
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold">Vuoi condividere qualcosa in più?</h2>
+        <h2 className="text-xl">Vuoi condividere qualcosa in più?</h2>
         <p className="text-muted-foreground text-sm">
           Hai espresso qualche riserva. Cosa potrebbe migliorare l'esperienza? (facoltativo)
         </p>

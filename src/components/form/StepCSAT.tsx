@@ -10,19 +10,19 @@ interface Props {
 }
 
 const OPTIONS = [
-  { score: 1, label: 'Pessimo', emoji: '😞' },
-  { score: 2, label: 'Scarso', emoji: '😕' },
-  { score: 3, label: 'Nella norma', emoji: '😐' },
-  { score: 4, label: 'Buono', emoji: '🙂' },
-  { score: 5, label: 'Eccellente', emoji: '😄' },
+  { score: 1, label: 'Pessimo' },
+  { score: 2, label: 'Scarso' },
+  { score: 3, label: 'Nella norma' },
+  { score: 4, label: 'Buono' },
+  { score: 5, label: 'Eccellente' },
 ]
 
 export default function StepCSAT({ value, onChange, onNext }: Props) {
   return (
-    <div className="w-full max-w-md space-y-5">
+    <div className="w-full max-w-md space-y-5 text-left">
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold">Come valuteresti l'esperienza complessiva?</h2>
-        <p className="text-muted-foreground text-sm">CSAT — Customer Satisfaction</p>
+        <h2 className="text-xl">Come valuteresti l&apos;esperienza complessiva?</h2>
+        <p className="text-muted-foreground text-sm">Da 1 (pessimo) a 5 (eccellente)</p>
       </div>
 
       <div className="grid grid-cols-5 gap-2">
@@ -31,14 +31,14 @@ export default function StepCSAT({ value, onChange, onNext }: Props) {
             key={opt.score}
             onClick={() => onChange(opt.score)}
             className={cn(
-              'flex flex-col items-center gap-1 p-3 rounded-xl border-2 transition-all',
+              'flex flex-col items-center gap-1.5 p-3 rounded-xs border transition-colors',
               value === opt.score
-                ? 'border-primary bg-primary/10 scale-105'
-                : 'border-muted bg-muted/30 hover:border-muted-foreground'
+                ? 'border-foreground bg-foreground text-background'
+                : 'border-border bg-transparent text-muted-foreground hover:border-foreground hover:text-foreground'
             )}
           >
-            <span className="text-2xl">{opt.emoji}</span>
-            <span className="text-xs font-medium text-center leading-tight">{opt.label}</span>
+            <span className="text-2xl font-light leading-none">{opt.score}</span>
+            <span className="text-[0.625rem] text-center leading-tight tracking-wide">{opt.label}</span>
           </button>
         ))}
       </div>

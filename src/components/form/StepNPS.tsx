@@ -9,17 +9,11 @@ interface Props {
   onNext: () => void
 }
 
-function npsColor(score: number) {
-  if (score <= 6) return 'border-red-400 bg-red-50 text-red-700 hover:bg-red-100'
-  if (score <= 8) return 'border-yellow-400 bg-yellow-50 text-yellow-700 hover:bg-yellow-100'
-  return 'border-green-400 bg-green-50 text-green-700 hover:bg-green-100'
-}
-
 export default function StepNPS({ value, onChange, onNext }: Props) {
   return (
-    <div className="w-full max-w-md space-y-5">
+    <div className="w-full max-w-md space-y-5 text-left">
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold">Quanto raccomanderesti questo percorso?</h2>
+        <h2 className="text-xl">Quanto raccomanderesti questo percorso?</h2>
         <p className="text-muted-foreground text-sm">0 = per niente, 10 = assolutamente sì</p>
       </div>
 
@@ -29,10 +23,10 @@ export default function StepNPS({ value, onChange, onNext }: Props) {
             key={i}
             onClick={() => onChange(i)}
             className={cn(
-              'aspect-square rounded-lg border-2 font-semibold text-sm transition-all',
+              'aspect-square rounded-xs border text-sm transition-colors',
               value === i
-                ? `${npsColor(i)} ring-2 ring-offset-1 ring-primary scale-105`
-                : 'border-muted bg-muted/30 hover:border-muted-foreground'
+                ? 'border-foreground bg-foreground text-background'
+                : 'border-border bg-transparent text-muted-foreground hover:border-foreground hover:text-foreground'
             )}
           >
             {i}

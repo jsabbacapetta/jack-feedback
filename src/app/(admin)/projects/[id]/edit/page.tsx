@@ -14,7 +14,7 @@ export default async function EditProjectPage({
 
   return (
     <div className="max-w-lg space-y-6">
-      <h1 className="text-2xl font-semibold">Modifica progetto</h1>
+      <h1 className="text-2xl">Modifica progetto</h1>
       <ProjectForm project={project as Project} />
     </div>
   )
