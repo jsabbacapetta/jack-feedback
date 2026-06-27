@@ -3,11 +3,11 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button'
-import { Copy, ExternalLink } from 'lucide-react'
+import { Copy, ExternalLink, Download, QrCode } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
-export default function QRDisplay({ url }: { url: string }) {
+export default function QRDisplay({ url, code }: { url: string; code?: string }) {
   const [copied, setCopied] = useState(false)
 
   async function copyLink() {
@@ -36,6 +36,26 @@ export default function QRDisplay({ url }: { url: string }) {
           <ExternalLink className="w-3 h-3" />
         </a>
       </div>
+      {code && (
+        <div className="flex gap-2">
+          <a
+            href={`/qr/${code}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'flex-1')}
+          >
+            <QrCode className="w-3 h-3 mr-1" />
+            Pagina pubblica
+          </a>
+          <a
+            href={`/api/qr/${code}`}
+            className={cn(buttonVariants({ size: 'sm' }), 'flex-1')}
+          >
+            <Download className="w-3 h-3 mr-1" />
+            Scarica PNG
+          </a>
+        </div>
+      )}
     </div>
   )
 }

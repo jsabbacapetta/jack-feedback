@@ -118,7 +118,7 @@ export default async function ProjectDetailPage({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {project.qrUrl && <QRDisplay url={project.qrUrl} />}
+            {project.qrUrl && <QRDisplay url={project.qrUrl} code={project.code} />}
           </CardContent>
         </Card>
       </div>

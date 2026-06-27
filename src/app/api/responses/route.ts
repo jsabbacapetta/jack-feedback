@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { ulid } from 'ulid'
 import { getProjectById } from '@/lib/db/queries/projects'
 import { createResponse } from '@/lib/db/queries/responses'
+import { sendNewFeedbackNotification } from '@/lib/email/mailer'
+import type { Project, Response } from '@/types'
 
 const submitSchema = z.object({
   projectId: z.string().min(1),
@@ -42,6 +44,10 @@ export async function POST(request: NextRequest) {
     email: parsed.data.email?.trim() || null,
     submittedAt: new Date().toISOString(),
   })
+
+  // Notifica email (fire-and-forget): non blocca la risposta al partecipante e
+  // non può comunque fallire — sendNewFeedbackNotification ingoia gli errori.
+  void sendNewFeedbackNotification(project as Project, response as unknown as Response)
 
   return NextResponse.json({ ok: true, id: response.id }, { status: 201 })
 }
