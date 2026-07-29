@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Field } from '@base-ui/react/field'
+import { Form } from '@base-ui/react/form'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,6 +14,20 @@ import type { ProjectType, Project } from '@/types'
 
 interface Props {
   project?: Project
+}
+
+type FieldErrors = Record<string, string[]>
+
+/** Extracts the per-field messages of a zod `flatten()` error body, if that's what came back. */
+function zodFieldErrors(data: unknown): FieldErrors | null {
+  const fieldErrors = (data as { error?: { fieldErrors?: FieldErrors } } | null)?.error?.fieldErrors
+  return fieldErrors && Object.keys(fieldErrors).length > 0 ? fieldErrors : null
+}
+
+/** Turns anything else the API may return — a plain string, or no JSON at all — into readable text. */
+function errorMessage(data: unknown, status: number): string {
+  const error = (data as { error?: unknown } | null)?.error
+  return typeof error === 'string' ? error : `Errore nel salvataggio (HTTP ${status})`
 }
 
 export default function ProjectForm({ project }: Props) {
@@ -27,6 +43,7 @@ export default function ProjectForm({ project }: Props) {
     description: project?.description ?? '',
   })
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [loading, setLoading] = useState(false)
 
   function set(field: string, value: string) {
@@ -36,6 +53,7 @@ export default function ProjectForm({ project }: Props) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
+    setFieldErrors({})
     setLoading(true)
 
     try {
@@ -53,23 +71,39 @@ export default function ProjectForm({ project }: Props) {
       })
 
       if (!res.ok) {
-        const data = await res.json()
-        setError(typeof data.error === 'string' ? data.error : 'Errore nel salvataggio')
+        // The body may not be JSON at all (e.g. an unhandled server error), so
+        // never let parsing throw — that would swallow the message entirely.
+        const data = await res.json().catch(() => null)
+        const fields = zodFieldErrors(data)
+
+        if (fields) {
+          setFieldErrors(fields)
+        } else {
+          setError(errorMessage(data, res.status))
+        }
         return
       }
 
       const saved = await res.json()
       router.push(`/projects/${isEdit ? project!.id : saved.id}`)
+    } catch {
+      setError('Impossibile contattare il server. Controlla la connessione e riprova.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    // Base UI's Form is what makes validation visible: it runs the checks on
+    // submit, focuses the first invalid control and lets each Field.Error
+    // render. A plain <form> leaves the Select's required state enforced by a
+    // hidden, off-screen input — the browser blocks the submit and no message
+    // can be shown, so the button looks dead. `errors` maps the server's zod
+    // fieldErrors onto the matching Field.Root `name`.
+    <Form errors={fieldErrors} onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="code">Codice progetto *</Label>
+        <Field.Root name="code" className="space-y-2">
+          <Field.Label render={<Label />}>Codice progetto *</Field.Label>
           <Input
             id="code"
             value={form.code}
@@ -78,10 +112,14 @@ export default function ProjectForm({ project }: Props) {
             disabled={isEdit}
             required
           />
-          <p className="text-xs text-muted-foreground">Solo maiuscole, numeri, _ e -</p>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="date">Data *</Label>
+          <Field.Description className="text-xs text-muted-foreground">
+            Solo maiuscole, numeri, _ e -
+          </Field.Description>
+          <Field.Error className="text-sm text-destructive" />
+        </Field.Root>
+
+        <Field.Root name="date" className="space-y-2">
+          <Field.Label render={<Label />}>Data *</Field.Label>
           <Input
             id="date"
             type="date"
@@ -89,11 +127,12 @@ export default function ProjectForm({ project }: Props) {
             onChange={(e) => set('date', e.target.value)}
             required
           />
-        </div>
+          <Field.Error className="text-sm text-destructive" />
+        </Field.Root>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="name">Nome progetto *</Label>
+      <Field.Root name="name" className="space-y-2">
+        <Field.Label render={<Label />}>Nome progetto *</Field.Label>
         <Input
           id="name"
           value={form.name}
@@ -101,11 +140,27 @@ export default function ProjectForm({ project }: Props) {
           placeholder="Workshop Design Thinking — Acme Spa"
           required
         />
-      </div>
+        <Field.Error className="text-sm text-destructive" />
+      </Field.Root>
 
-      <div className="space-y-2">
-        <Label htmlFor="type">Tipologia *</Label>
-        <Select value={form.type} onValueChange={(v) => v !== null && set('type', v)} required>
+      <Field.Root name="type" className="space-y-2">
+        {/* The trigger is a <button>, which a native <label> must not target. */}
+        <Field.Label
+          nativeLabel={false}
+          render={<div />}
+          className="flex items-center gap-2 text-sm leading-none font-medium select-none"
+        >
+          Tipologia *
+        </Field.Label>
+        {/* `items` lets Select.Value show the label ("Workshop") instead of the
+            raw value ("WORKSHOP_FACILITAZIONE") when editing an existing
+            project, where the popup has never been opened. */}
+        <Select
+          items={PROJECT_TYPE_LABELS}
+          value={form.type}
+          onValueChange={(v) => v !== null && set('type', v)}
+          required
+        >
           <SelectTrigger id="type">
             <SelectValue placeholder="Seleziona tipologia..." />
           </SelectTrigger>
@@ -117,28 +172,37 @@ export default function ProjectForm({ project }: Props) {
             ))}
           </SelectContent>
         </Select>
-      </div>
+        {/* The hidden input backing the Select would say "fill out this field",
+            so the empty case gets its own wording; anything the server reports
+            renders through the second node, mounted only when there is one. */}
+        <Field.Error match="valueMissing" className="text-sm text-destructive">
+          Seleziona una tipologia
+        </Field.Error>
+        {fieldErrors.type != null && <Field.Error match className="text-sm text-destructive" />}
+      </Field.Root>
 
-      <div className="space-y-2">
-        <Label htmlFor="location">Luogo</Label>
+      <Field.Root name="location" className="space-y-2">
+        <Field.Label render={<Label />}>Luogo</Field.Label>
         <Input
           id="location"
           value={form.location}
           onChange={(e) => set('location', e.target.value)}
           placeholder="Milano"
         />
-      </div>
+        <Field.Error className="text-sm text-destructive" />
+      </Field.Root>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Descrizione</Label>
-        <Textarea
+      <Field.Root name="description" className="space-y-2">
+        <Field.Label render={<Label />}>Descrizione</Field.Label>
+        <Field.Control
+          render={<Textarea rows={3} />}
           id="description"
           value={form.description}
           onChange={(e) => set('description', e.target.value)}
           placeholder="Note aggiuntive sul progetto..."
-          rows={3}
         />
-      </div>
+        <Field.Error className="text-sm text-destructive" />
+      </Field.Root>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
 
@@ -150,6 +214,6 @@ export default function ProjectForm({ project }: Props) {
           Annulla
         </Button>
       </div>
-    </form>
+    </Form>
   )
 }
