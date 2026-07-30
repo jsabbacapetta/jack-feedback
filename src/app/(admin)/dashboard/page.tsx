@@ -53,7 +53,7 @@ export default function DashboardPage() {
                       <span>{format(new Date(project.date), 'd MMM yyyy', { locale: it })}</span>
                       {project.location && <span>· {project.location}</span>}
                       <span className="ml-auto">
-                        {stats.totalResponses} risposta{stats.totalResponses !== 1 ? 'e' : ''}
+                        {stats.totalResponses} {stats.totalResponses === 1 ? 'risposta' : 'risposte'}
                       </span>
                       {stats.avgNps !== null && (
                         <span>NPS {stats.avgNps.toFixed(1)}</span>

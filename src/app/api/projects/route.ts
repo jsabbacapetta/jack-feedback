@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { ulid } from 'ulid'
 import { requireAdmin } from '@/lib/auth/session'
-import { createProject, getAllProjects } from '@/lib/db/queries/projects'
+import { createProject, getAllProjects, isDuplicateCodeError } from '@/lib/db/queries/projects'
 import type { ProjectType } from '@/types'
 
 const PROJECT_TYPES: ProjectType[] = [
@@ -52,18 +52,30 @@ export async function POST(request: NextRequest) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
   const qrUrl = `${baseUrl}/f/${id}`
 
-  const project = createProject({
-    id,
-    code: parsed.data.code,
-    name: parsed.data.name,
-    type: parsed.data.type,
-    date: parsed.data.date,
-    location: parsed.data.location ?? null,
-    description: parsed.data.description ?? null,
-    qrUrl,
-    createdAt: now,
-    updatedAt: now,
-  })
+  try {
+    const project = createProject({
+      id,
+      code: parsed.data.code,
+      name: parsed.data.name,
+      type: parsed.data.type,
+      date: parsed.data.date,
+      location: parsed.data.location ?? null,
+      description: parsed.data.description ?? null,
+      qrUrl,
+      createdAt: now,
+      updatedAt: now,
+    })
 
-  return NextResponse.json(project, { status: 201 })
+    return NextResponse.json(project, { status: 201 })
+  } catch (error) {
+    if (isDuplicateCodeError(error)) {
+      return NextResponse.json(
+        { error: 'Esiste già un progetto con questo codice' },
+        { status: 409 }
+      )
+    }
+
+    console.error('POST /api/projects failed', error)
+    return NextResponse.json({ error: 'Errore interno del server' }, { status: 500 })
+  }
 }

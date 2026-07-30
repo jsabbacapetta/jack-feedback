@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/session'
-import { getProjectById, updateProject, deleteProject, getProjectStats } from '@/lib/db/queries/projects'
+import {
+  getProjectById,
+  updateProject,
+  deleteProject,
+  getProjectStats,
+  isDuplicateCodeError,
+} from '@/lib/db/queries/projects'
 import type { ProjectType } from '@/types'
 
 const PROJECT_TYPES: ProjectType[] = [
@@ -59,8 +65,20 @@ export async function PATCH(
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
   }
 
-  const updated = updateProject(id, parsed.data)
-  return NextResponse.json(updated)
+  try {
+    const updated = updateProject(id, parsed.data)
+    return NextResponse.json(updated)
+  } catch (error) {
+    if (isDuplicateCodeError(error)) {
+      return NextResponse.json(
+        { error: 'Esiste già un progetto con questo codice' },
+        { status: 409 }
+      )
+    }
+
+    console.error(`PATCH /api/projects/${id} failed`, error)
+    return NextResponse.json({ error: 'Errore interno del server' }, { status: 500 })
+  }
 }
 
 export async function DELETE(
