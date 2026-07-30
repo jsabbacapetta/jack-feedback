@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
 
   // better-sqlite3 ships a native .node binding; keep it external so Next
   // doesn't try to bundle it and the binary is traced into standalone output.
-  serverExternalPackages: ["better-sqlite3"],
+  serverExternalPackages: ["better-sqlite3", "nodemailer"],
 };
 
 export default nextConfig;

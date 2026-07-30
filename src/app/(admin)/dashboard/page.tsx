@@ -17,7 +17,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Progetti</h1>
+        <h1 className="text-2xl">Progetti</h1>
         <Link href="/projects/new" className={cn(buttonVariants({ size: 'sm' }))}>
           <Plus className="w-4 h-4 mr-1" />
           Nuovo
@@ -27,7 +27,7 @@ export default function DashboardPage() {
       {projects.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
-            Nessun progetto ancora. Crea il primo!
+            Nessun progetto ancora. Crea il primo.
           </CardContent>
         </Card>
       ) : (
@@ -53,7 +53,7 @@ export default function DashboardPage() {
                       <span>{format(new Date(project.date), 'd MMM yyyy', { locale: it })}</span>
                       {project.location && <span>· {project.location}</span>}
                       <span className="ml-auto">
-                        {stats.totalResponses} risposta{stats.totalResponses !== 1 ? 'e' : ''}
+                        {stats.totalResponses} {stats.totalResponses === 1 ? 'risposta' : 'risposte'}
                       </span>
                       {stats.avgNps !== null && (
                         <span>NPS {stats.avgNps.toFixed(1)}</span>

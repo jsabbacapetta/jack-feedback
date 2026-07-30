@@ -8,6 +8,7 @@ import StepTextInput from './StepTextInput'
 import StepNPS from './StepNPS'
 import StepCSAT from './StepCSAT'
 import StepDeepDive from './StepDeepDive'
+import StepIdentity from './StepIdentity'
 import StepThankYou from './StepThankYou'
 
 interface FormData {
@@ -17,6 +18,9 @@ interface FormData {
   npsScore: number | null
   csatScore: number | null
   deepDive: string
+  name: string
+  email: string
+  anonymous: boolean
 }
 
 const INITIAL: FormData = {
@@ -26,9 +30,12 @@ const INITIAL: FormData = {
   npsScore: null,
   csatScore: null,
   deepDive: '',
+  name: '',
+  email: '',
+  anonymous: false,
 }
 
-type Step = 'welcome' | 'rose' | 'thorn' | 'bud' | 'nps' | 'csat' | 'deepdive' | 'thanks'
+type Step = 'welcome' | 'rose' | 'thorn' | 'bud' | 'nps' | 'csat' | 'deepdive' | 'identity' | 'thanks'
 
 function getNextStep(current: Step, data: FormData): Step {
   const flow: Step[] = ['welcome', 'rose', 'thorn', 'bud', 'nps', 'csat']
@@ -38,10 +45,11 @@ function getNextStep(current: Step, data: FormData): Step {
     const showDeepDive =
       (data.npsScore !== null && data.npsScore <= 6) ||
       (data.csatScore !== null && data.csatScore <= 2)
-    return showDeepDive ? 'deepdive' : 'thanks'
+    return showDeepDive ? 'deepdive' : 'identity'
   }
 
-  if (current === 'deepdive') return 'thanks'
+  if (current === 'deepdive') return 'identity'
+  if (current === 'identity') return 'thanks'
   if (idx >= 0 && idx < flow.length - 1) return flow[idx + 1]
   return 'thanks'
 }
@@ -57,7 +65,7 @@ export default function FormOrchestrator({ project }: { project: Project }) {
     setStep((s) => getNextStep(s, data))
   }
 
-  function update(field: keyof FormData, value: string | number) {
+  function update(field: keyof FormData, value: string | number | boolean) {
     setData((d) => ({ ...d, [field]: value }))
   }
 
@@ -72,6 +80,8 @@ export default function FormOrchestrator({ project }: { project: Project }) {
         npsScore: data.npsScore!,
         csatScore: data.csatScore!,
         deepDive: data.deepDive || undefined,
+        name: data.anonymous ? undefined : data.name.trim() || undefined,
+        email: data.anonymous ? undefined : data.email.trim() || undefined,
       }
 
       const res = await fetch('/api/responses', {
@@ -84,25 +94,34 @@ export default function FormOrchestrator({ project }: { project: Project }) {
       setStep('thanks')
     } catch {
       // Fallback: store in IndexedDB for offline sync
-      await storeOffline(project.id, { ...data, npsScore: data.npsScore!, csatScore: data.csatScore! })
+      await storeOffline(project.id, {
+        rose: data.rose,
+        thorn: data.thorn,
+        bud: data.bud,
+        npsScore: data.npsScore!,
+        csatScore: data.csatScore!,
+        deepDive: data.deepDive,
+        name: data.anonymous ? '' : data.name.trim(),
+        email: data.anonymous ? '' : data.email.trim(),
+      })
       setStep('thanks')
     } finally {
       setSubmitting(false)
     }
   }
 
-  const totalSteps = 6
+  const totalSteps = 7
   const stepIndex: Record<Step, number> = {
-    welcome: 0, rose: 1, thorn: 2, bud: 3, nps: 4, csat: 5, deepdive: 6, thanks: 7,
+    welcome: 0, rose: 1, thorn: 2, bud: 3, nps: 4, csat: 5, deepdive: 6, identity: 7, thanks: 8,
   }
   const progress = step === 'thanks' ? 100 : Math.round((stepIndex[step] / totalSteps) * 100)
 
   return (
     <div className="min-h-screen flex flex-col">
       {step !== 'welcome' && step !== 'thanks' && (
-        <div className="h-1 bg-muted">
+        <div className="h-px bg-border">
           <div
-            className="h-full bg-primary transition-all duration-300"
+            className="h-full bg-[var(--jsc-rosso)] transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -115,9 +134,8 @@ export default function FormOrchestrator({ project }: { project: Project }) {
         {step === 'rose' && (
           <StepTextInput
             key="rose"
-            color="green"
-            emoji="🌹"
-            title="Rose"
+            label="rosa"
+            title="Cosa ha funzionato bene"
             subtitle={placeholders.rose}
             value={data.rose}
             onChange={(v) => update('rose', v)}
@@ -127,9 +145,8 @@ export default function FormOrchestrator({ project }: { project: Project }) {
         {step === 'thorn' && (
           <StepTextInput
             key="thorn"
-            color="red"
-            emoji="🌵"
-            title="Thorn"
+            label="spina"
+            title="Cosa è stato difficile"
             subtitle={placeholders.thorn}
             value={data.thorn}
             onChange={(v) => update('thorn', v)}
@@ -139,9 +156,8 @@ export default function FormOrchestrator({ project }: { project: Project }) {
         {step === 'bud' && (
           <StepTextInput
             key="bud"
-            color="blue"
-            emoji="🌱"
-            title="Bud"
+            label="germoglio"
+            title="Cosa potrebbe crescere"
             subtitle={placeholders.bud}
             value={data.bud}
             onChange={(v) => update('bud', v)}
@@ -163,11 +179,7 @@ export default function FormOrchestrator({ project }: { project: Project }) {
               const showDeepDive =
                 (data.npsScore !== null && data.npsScore <= 6) ||
                 ((data.csatScore !== null ? data.csatScore : 5) <= 2)
-              if (showDeepDive) {
-                setStep('deepdive')
-              } else {
-                submit()
-              }
+              setStep(showDeepDive ? 'deepdive' : 'identity')
             }}
           />
         )}
@@ -175,6 +187,16 @@ export default function FormOrchestrator({ project }: { project: Project }) {
           <StepDeepDive
             value={data.deepDive}
             onChange={(v) => update('deepDive', v)}
+            onNext={() => setStep('identity')}
+            submitting={submitting}
+          />
+        )}
+        {step === 'identity' && (
+          <StepIdentity
+            name={data.name}
+            email={data.email}
+            anonymous={data.anonymous}
+            onChange={update}
             onNext={submit}
             submitting={submitting}
           />
@@ -190,6 +212,7 @@ async function storeOffline(
   data: {
     rose: string; thorn: string; bud: string
     npsScore: number; csatScore: number; deepDive: string
+    name: string; email: string
   }
 ) {
   return new Promise<void>((resolve) => {

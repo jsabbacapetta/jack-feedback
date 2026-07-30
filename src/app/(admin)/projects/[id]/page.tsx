@@ -43,7 +43,7 @@ export default async function ProjectDetailPage({
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-semibold">{project.name}</h1>
+            <h1 className="text-2xl">{project.name}</h1>
             <Badge variant="secondary">
               {PROJECT_TYPE_LABELS[project.type as ProjectType]}
             </Badge>
@@ -92,16 +92,16 @@ export default async function ProjectDetailPage({
                 <Separator />
                 <div className="grid grid-cols-3 gap-2 text-center text-sm">
                   <div>
-                    <p className="text-green-600 font-semibold">{promoters}</p>
-                    <p className="text-muted-foreground text-xs">Promotori</p>
+                    <p className="text-positive text-lg">{promoters}</p>
+                    <p className="meta-label">Promotori</p>
                   </div>
                   <div>
-                    <p className="text-yellow-600 font-semibold">{passives}</p>
-                    <p className="text-muted-foreground text-xs">Passivi</p>
+                    <p className="text-neutral text-lg">{passives}</p>
+                    <p className="meta-label">Passivi</p>
                   </div>
                   <div>
-                    <p className="text-red-600 font-semibold">{detractors}</p>
-                    <p className="text-muted-foreground text-xs">Detrattori</p>
+                    <p className="text-negative text-lg">{detractors}</p>
+                    <p className="meta-label">Detrattori</p>
                   </div>
                 </div>
               </>
@@ -118,7 +118,7 @@ export default async function ProjectDetailPage({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {project.qrUrl && <QRDisplay url={project.qrUrl} />}
+            {project.qrUrl && <QRDisplay url={project.qrUrl} code={project.code} />}
           </CardContent>
         </Card>
       </div>
@@ -131,31 +131,42 @@ export default async function ProjectDetailPage({
           </CardHeader>
           <CardContent className="space-y-4">
             {responses.slice(0, 10).map((r) => (
-              <div key={r.id} className="border rounded-lg p-4 space-y-3">
+              <div key={r.id} className="border rounded-xs p-4 space-y-3">
                 <div className="flex items-center gap-3 text-sm">
                   <Badge variant="outline">NPS {r.npsScore}</Badge>
                   <Badge variant="outline">CSAT {r.csatScore}</Badge>
+                  <span className="text-muted-foreground">
+                    {r.name || r.email ? (
+                      <>
+                        {r.name}
+                        {r.name && r.email ? ' · ' : ''}
+                        {r.email}
+                      </>
+                    ) : (
+                      <span className="italic">Anonimo</span>
+                    )}
+                  </span>
                   <span className="text-muted-foreground ml-auto">
                     {format(new Date(r.submittedAt), 'dd/MM/yyyy HH:mm')}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                   <div>
-                    <p className="text-xs font-medium text-green-600 mb-1">Rose</p>
+                    <p className="meta-label mb-1 text-positive">Rosa</p>
                     <p className="text-muted-foreground">{r.rose}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-red-600 mb-1">Thorn</p>
+                    <p className="meta-label mb-1 text-negative">Spina</p>
                     <p className="text-muted-foreground">{r.thorn}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-blue-600 mb-1">Bud</p>
+                    <p className="meta-label mb-1 text-growth">Germoglio</p>
                     <p className="text-muted-foreground">{r.bud}</p>
                   </div>
                 </div>
                 {r.deepDive && (
                   <div className="text-sm border-t pt-2">
-                    <p className="text-xs font-medium text-muted-foreground mb-1">Approfondimento</p>
+                    <p className="meta-label mb-1">Approfondimento</p>
                     <p>{r.deepDive}</p>
                   </div>
                 )}
@@ -174,9 +185,9 @@ export default async function ProjectDetailPage({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-muted/50 rounded-lg p-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-xl font-semibold">{value}</p>
+    <div className="border border-border rounded-xs p-3">
+      <p className="meta-label">{label}</p>
+      <p className="text-2xl font-light mt-1">{value}</p>
     </div>
   )
 }

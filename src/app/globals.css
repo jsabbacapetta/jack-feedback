@@ -4,12 +4,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ──────────────────────────────────────────────────────────────
+   JSC Design System — modalità carta (light editorial)
+   Monospaced-first, no shadows, no gradients, one accent (rosso).
+   ────────────────────────────────────────────────────────────── */
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+
+  --font-sans: var(--font-body), "Courier Prime", ui-monospace, monospace;
+  --font-mono: var(--font-body), "Courier Prime", ui-monospace, monospace;
+  --font-heading: var(--font-display), Inter, system-ui, sans-serif;
+  --font-serif: var(--font-accent), Georgia, serif;
+
+  /* data-viz / semantic accents (on-brand) */
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-neutral: var(--neutral);
+  --color-growth: var(--growth);
+  --color-link: var(--link);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,92 +54,134 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+
+  /* radius: quasi nessuno (max 4px sul web) */
+  --radius-sm: 2px;
+  --radius-md: 2px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --radius-4xl: 4px;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  /* ── JSC raw palette ── */
+  --jsc-rosso: #b62e10; /* accento principale web — logo civetta */
+  --jsc-verde-libro: #c5d82d;
+  --jsc-verde-oliva: #6b6b41;
+  --jsc-verde-militare: #4b5320; /* link, sfondi profondi */
+  --jsc-viola: #c4b8df;
+  --jsc-nero: #1a1a1a; /* testo su chiaro, mai nero puro */
+  --jsc-carta: #f5f2ec; /* sfondo chiaro — carta vecchia */
+  --jsc-grigio-term: #8a8a8a; /* metadati, date */
+  --jsc-grigio-scuro: #3a3a3a;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* ── Semantic mapping (modalità carta) ── */
+  --background: var(--jsc-carta);
+  --foreground: var(--jsc-nero);
+  --card: var(--jsc-carta);
+  --card-foreground: var(--jsc-nero);
+  --popover: var(--jsc-carta);
+  --popover-foreground: var(--jsc-nero);
+
+  --primary: var(--jsc-nero);
+  --primary-foreground: var(--jsc-carta);
+  --secondary: #ece7dd;
+  --secondary-foreground: var(--jsc-nero);
+  --muted: #ece7dd;
+  --muted-foreground: #5f594e;
+  --accent: #ece7dd;
+  --accent-foreground: var(--jsc-nero);
+  --destructive: var(--jsc-rosso);
+
+  --border: rgba(26, 26, 26, 0.12);
+  --input: rgba(26, 26, 26, 0.22);
+  --ring: var(--jsc-rosso);
+
+  --radius: 2px;
+
+  /* ── data-viz / semantic (on-brand, restrained) ── */
+  --positive: var(--jsc-verde-militare);
+  --negative: var(--jsc-rosso);
+  --neutral: var(--jsc-grigio-term);
+  --growth: var(--jsc-verde-oliva);
+  --link: var(--jsc-verde-militare);
+
+  /* charts / sidebar — neutri caldi (non usati attivamente) */
+  --chart-1: var(--jsc-verde-militare);
+  --chart-2: var(--jsc-verde-oliva);
+  --chart-3: var(--jsc-grigio-term);
+  --chart-4: var(--jsc-grigio-scuro);
+  --chart-5: var(--jsc-rosso);
+  --sidebar: var(--jsc-carta);
+  --sidebar-foreground: var(--jsc-nero);
+  --sidebar-primary: var(--jsc-nero);
+  --sidebar-primary-foreground: var(--jsc-carta);
+  --sidebar-accent: #ece7dd;
+  --sidebar-accent-foreground: var(--jsc-nero);
+  --sidebar-border: rgba(26, 26, 26, 0.12);
+  --sidebar-ring: var(--jsc-rosso);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
   }
+  body {
+    @apply bg-background text-foreground font-sans;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* Titoli: Inter Light, sentence case, tracking negativo */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    font-weight: 300;
+    letter-spacing: -0.4px;
+    line-height: 1.15;
+  }
+  h1 {
+    letter-spacing: -0.6px;
+  }
+  /* Meta / label monospazati, tracking aperto */
+  .meta-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  ::selection {
+    background: var(--jsc-rosso);
+    color: var(--jsc-carta);
+  }
 }
+
+/* Cursore lampeggiante (DOS) — blink 530ms, no easing rimbalzante */
+@keyframes jsc-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.cursor-blink {
+  display: inline-block;
+  animation: jsc-blink 1.06s steps(1, end) infinite;
+}
+
